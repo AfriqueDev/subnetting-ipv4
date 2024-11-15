@@ -1,0 +1,13 @@
+{
+  "name": "subneting",
+  "version": "1.0.0",
+  "description": "Application de subneting",
+  "main": "index.js",
+  "scripts": {
+    "build": "tsc build",
+    "dev": "node --watch dist/index.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "afriqueDev",
+  "license": "ISC"
+}
