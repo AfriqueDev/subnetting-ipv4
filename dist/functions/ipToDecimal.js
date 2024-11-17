@@ -8,9 +8,14 @@ const decimal_js_1 = require("./decimal.js");
  * @returns
  */
 const ipToDecimal = (masqueBynary) => {
-    return masqueBynary
-        .split(".")
-        .map((octet) => (0, decimal_js_1.decimal)(octet))
-        .join(".");
+    const REGEX = /^((0|1){8}[\.]){2}(0|1){8}[\.](0|1){8}$/;
+    if (REGEX.test(masqueBynary)) {
+        return masqueBynary
+            .split(".")
+            .map((octet) => (0, decimal_js_1.decimal)(octet))
+            .join(".");
+    }
+    else
+        return false;
 };
 exports.ipToDecimal = ipToDecimal;

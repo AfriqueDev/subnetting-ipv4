@@ -25,6 +25,7 @@ const dataVlsm2 = {
 };
 const dataPlan = { ip: "10.50.111.22", masque: 7 };
 const dataFlsm = { ip: "172.16.0.0", masque: 16, nbrSubnet: 8 };
+// console.log(ipToDecimal('11111111.11111011.11111111.00000000'))
 // console.log(Subneting.VLSM(dataVlsm2))
 // console.log(Subneting.FLSM(dataFlsm))
 // console.log(Subneting.PlanAdressage(dataPlan))
