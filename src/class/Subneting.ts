@@ -34,7 +34,7 @@ const fixOctet2 = (info: info): string => {
   return result.join(".");
 };
 
-class Subneting {
+export class Subneting {
   static PlanAdressage(info: info): typePlanAdressage {
     const { ip, masque } = info;
     let [octet1, octet2, octet3, octet4] = ip.split(".").map((o) => Number(o));
@@ -139,7 +139,8 @@ class Subneting {
     }
     return result;
   }
-  FLSM(info: typeFlsmInfo) {
+
+ static  FLSM(info: typeFlsmInfo) {
     const { masque, ip, nbrSubnet: nbrSubnet } = info;
 
     //Nombre de bite a emprinter

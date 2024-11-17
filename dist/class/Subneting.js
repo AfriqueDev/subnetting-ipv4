@@ -1,5 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.Subneting = void 0;
 const getSaut_js_1 = require("../functions/getSaut.js");
 const masqueCidrToDecimal_js_1 = require("../functions/masqueCidrToDecimal.js");
 const nbrOfByte_js_1 = require("../functions/nbrOfByte.js");
@@ -129,7 +130,7 @@ class Subneting {
         }
         return result;
     }
-    FLSM(info) {
+    static FLSM(info) {
         const { masque, ip, nbrSubnet: nbrSubnet } = info;
         //Nombre de bite a emprinter
         let bite = 0;
@@ -215,3 +216,4 @@ class Subneting {
         return resultSubnet;
     }
 }
+exports.Subneting = Subneting;
