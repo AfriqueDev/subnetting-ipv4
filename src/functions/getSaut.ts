@@ -8,3 +8,5 @@ export function getSaut(masq: number): number {
   }
   return sheet[tmpMasque - 1];
 }
+
+        const afriqueCentral = ''

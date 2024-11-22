@@ -41,15 +41,14 @@ export const isMasque = (masque: string): boolean => {
 };
 
 export const check = (masque: string): boolean => {
-  const MASQUE = [0, 128, 192, 224, 240, 248, 252, 254, 255];
+  const MASQUE = ["0", "128", "192", "224", "240", "248", "252", "254", "255"];
   const tabOctet = masque
     .split(".")
     .filter((o) => o != "")
-    .map((o) => Number(o));
   if (
     tabOctet.every((o) => MASQUE.includes(o)) &&
     tabOctet.length == 4 &&
-    tabOctet.every((o) => !isNaN(o))
+    tabOctet.map(o => Number(0)).every((o) => !isNaN(o))
   ) {
     return true;
   } else return false;

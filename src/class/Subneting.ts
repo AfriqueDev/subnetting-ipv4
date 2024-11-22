@@ -1,4 +1,6 @@
 import { getSaut } from "../functions/getSaut.js";
+import { isIpv4 } from "../functions/isIpv4.js";
+import { isMasque } from "../functions/isMasque.js";
 import { masqueCidrToDecimal } from "../functions/masqueCidrToDecimal.js";
 import { nbrofByte } from "../functions/nbrOfByte.js";
 import { sortSubnetVlsm } from "../functions/sortTabSubnet.js";
@@ -34,7 +36,7 @@ const fixOctet2 = (info: info): string => {
   return result.join(".");
 };
 
-export class Subneting {
+ class Subneting {
   static PlanAdressage(info: info): typePlanAdressage {
     const { ip, masque } = info;
     let [octet1, octet2, octet3, octet4] = ip.split(".").map((o) => Number(o));
@@ -148,6 +150,11 @@ export class Subneting {
     do bite++;
     while (2 ** bite < nbrSubnet);
 
+    //Verification des valeur
+    const biteHote = 32-masque;
+    if(!isIpv4(ip) || masque > 32 || biteHote < bite) return false
+    //****
+
     //New masque
     const MASQUE = masque + bite;
 
@@ -179,6 +186,11 @@ export class Subneting {
     const NEWMASQUE = 32 - nbrofByte(SUBNETS[0].host);
     const SAUT = getSaut(NEWMASQUE);
     const newIp = fixOctet2({ ip, masque: NEWMASQUE });
+
+    //Verification data
+      const biteHost = 32- masque
+      if(!isIpv4(ip) || masque > 32 || biteHost < nbrofByte(SUBNETS[0].host) ) return new Error('données invalide')
+    //**** 
 
     const fnResult = (info: {
       ip: string;
@@ -250,3 +262,4 @@ export class Subneting {
     return resultSubnet;
   }
 }
+export { Subneting }

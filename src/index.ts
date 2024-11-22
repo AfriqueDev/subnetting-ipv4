@@ -5,6 +5,7 @@ import {isCidr} from "./functions/isCidr.js";
 import { ipToBynary } from "./functions/ipToBynary.js";
 import { ipToDecimal } from "./functions/ipToDecimal.js";
 import { isIpv4 } from "./functions/isIpv4.js";
+import { masqueCidrToDecimal } from "./functions/masqueCidrToDecimal.js";
 
 const dataVlsm = {
   ip: "172.16.0.0",
@@ -22,18 +23,21 @@ const dataVlsm = {
 };
 const dataVlsm2 = {
   ip: "172.16.0.0",
-  masque: 16,
+  masque: 30,
   subnet: [
-    { name: "Service informatique", host: 50 },
+    { name: "Service informatique", host: 10000 },
     { name: "Service Achat", host: 16 },
     { name: "Service Comptabilité", host: 120 },
   ],
 };
 const dataPlan = { ip: "10.50.111.22", masque: 7 };
-const dataFlsm = { ip: "172.16.0.0", masque: 16, nbrSubnet: 8 };
-// console.log(ipToDecimal('11111111.11111011.11111111.00000000'))
-// console.log(Subneting.VLSM(dataVlsm2))
-// console.log(Subneting.FLSM(dataFlsm))
+const dataFlsm = { ip: "192.168.0.0", masque:24 , nbrSubnet: 6 };
+const dataIp = '192.168.0.';
+
+//  console.log(Subneting.FLSM(dataFlsm))
+// console.log(isIpv4(dataIp));
+// console.log(ipToDecjimal('11111111.11111011.11111111.00000000'))
+console.log(Subneting.FLSM(dataFlsm))
 // console.log(Subneting.PlanAdressage(dataPlan))
 // console.log(masqueValidator('255'))
 // console.log(masqueDecimalToCidr('255.255.255.128'))
@@ -66,5 +70,3 @@ const dataFlsm = { ip: "172.16.0.0", masque: 16, nbrSubnet: 8 };
   *  2.Elle peut être fourni range ou non.
   * IV. Le nombre de bit a accomode pour le sous réseau eyan le plus grand nombre d'host doit être  égal ou inferieur au nombre de bit de la partie hôte du masque.
   */
-
- 

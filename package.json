@@ -5,9 +5,12 @@
   "main": "index.js",
   "scripts": {
     "build": "tsc build",
-    "dev": "node --watch dist/index.js",
+    "dev": "npx tsx  --watch ./src/index.ts",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "author": "afriqueDev",
-  "license": "ISC"
+  "license": "ISC",
+  "devDependencies": {
+    "tsx": "^4.19.2"
+  }
 }
