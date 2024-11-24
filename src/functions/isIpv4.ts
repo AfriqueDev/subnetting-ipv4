@@ -5,5 +5,5 @@ export const isIpv4 = (ip: string): boolean => {
     ip.split(".").length == 4
   )
     return true;
-  else return false;
+  return false;
 };

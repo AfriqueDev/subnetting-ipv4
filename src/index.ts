@@ -34,6 +34,7 @@ const dataPlan = { ip: "10.50.111.22", masque: 7 };
 const dataFlsm = { ip: "192.168.0.0", masque:24 , nbrSubnet: 6 };
 const dataIp = '192.168.0.';
 
+console.log(isMasque("255.255.0.0"))
 //  console.log(Subneting.VLSM(dataVlsm))
 // console.log(isIpv4(dataIp));
 // console.log(ipToDecimal('11111111.11111011.11111111.00000000'))
