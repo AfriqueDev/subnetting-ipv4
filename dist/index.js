@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-const ipToBynary_js_1 = require("./functions/ipToBynary.js");
+const isMasque_js_1 = require("./functions/isMasque.js");
 const dataVlsm = {
     ip: "172.16.0.0",
     masque: 16,
@@ -17,18 +17,20 @@ const dataVlsm = {
 };
 const dataVlsm2 = {
     ip: "172.16.0.0",
-    masque: 16,
+    masque: 30,
     subnet: [
-        { name: "Service informatique", host: 50 },
+        { name: "Service informatique", host: 10000 },
         { name: "Service Achat", host: 16 },
         { name: "Service Comptabilité", host: 120 },
     ],
 };
 const dataPlan = { ip: "10.50.111.22", masque: 7 };
-const dataFlsm = { ip: "172.16.0.0", masque: 16, nbrSubnet: 8 };
-console.log((0, ipToBynary_js_1.ipToBynary)("192.168.1.1"));
+const dataFlsm = { ip: "192.168.0.0", masque: 24, nbrSubnet: 6 };
+const dataIp = '192.168.0.';
+console.log((0, isMasque_js_1.isMasque)("255.255.128.0"));
+//  console.log(Subneting.VLSM(dataVlsm))
+// console.log(isIpv4(dataIp));
 // console.log(ipToDecimal('11111111.11111011.11111111.00000000'))
-// console.log(Subneting.VLSM(dataVlsm2))
 // console.log(Subneting.FLSM(dataFlsm))
 // console.log(Subneting.PlanAdressage(dataPlan))
 // console.log(masqueValidator('255'))

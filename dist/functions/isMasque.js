@@ -9,7 +9,7 @@ exports.check = exports.isMasque = void 0;
 const isMasque = (masque) => {
     //Cette fonction accepte ce masque 0.0.0.0 et
     //refuse ce masque 255.255.255.255 valeur max => 255.255.255.254
-    //En réseau une connexion point à point  ce fait avec un masque /30 => 255.255.255.240 
+    //En réseau une connexion point à point  ce fait avec un masque /30 => 255.255.255.240
     let test = false;
     if (!(0, exports.check)(masque))
         return false;
@@ -17,7 +17,8 @@ const isMasque = (masque) => {
     const [octet1, octet2, octet3, octet4] = tabmasque;
     if (octet1 != 255 && tabmasque.splice(1).every((octet) => octet == 0))
         test = true;
-    else if (octet1 == 255 && tabmasque.every(o => o == 0) || (octet1 == 255 && octet2 != 255) && tabmasque.slice(2).every(o => o == 0))
+    else if ((octet1 == 255 && tabmasque.every((o) => o == 0)) ||
+        (octet1 == 255 && octet2 != 255 && tabmasque.slice(2).every((o) => o == 0)))
         return true;
     else if ((octet2 != 255 &&
         octet1 == 255 &&
@@ -37,17 +38,10 @@ const isMasque = (masque) => {
 };
 exports.isMasque = isMasque;
 const check = (masque) => {
-    const MASQUE = [0, 128, 192, 224, 240, 248, 252, 254, 255];
-    const tabOctet = masque
-        .split(".")
-        .filter((o) => o != "")
-        .map((o) => Number(o));
-    if (tabOctet.every((o) => MASQUE.includes(o)) &&
-        tabOctet.length == 4 &&
-        tabOctet.every((o) => !isNaN(o))) {
+    const MASQUE = ["0", "128", "192", "224", "240", "248", "252", "254", "255"];
+    const tabOctet = masque.split(".").filter(Boolean);
+    if (tabOctet.every((o) => MASQUE.includes(o)) && tabOctet.length == 4)
         return true;
-    }
-    else
-        return false;
+    return false;
 };
 exports.check = check;

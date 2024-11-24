@@ -2,6 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Subneting = void 0;
 const getSaut_js_1 = require("../functions/getSaut.js");
+const isIpv4_js_1 = require("../functions/isIpv4.js");
 const masqueCidrToDecimal_js_1 = require("../functions/masqueCidrToDecimal.js");
 const nbrOfByte_js_1 = require("../functions/nbrOfByte.js");
 const sortTabSubnet_js_1 = require("../functions/sortTabSubnet.js");
@@ -131,12 +132,14 @@ class Subneting {
         return result;
     }
     static FLSM(info) {
-        const { masque, ip, nbrSubnet: nbrSubnet } = info;
+        const { masque, ip, nbrSubnet } = info;
         //Nombre de bite a emprinter
-        let bite = 0;
-        do
-            bite++;
-        while (2 ** bite < nbrSubnet);
+        let bite = (0, nbrOfByte_js_1.nbrofByte)(nbrSubnet);
+        //Verification des valeur
+        const biteHote = 32 - masque;
+        if (!(0, isIpv4_js_1.isIpv4)(ip) || masque > 32 || biteHote < bite)
+            return false;
+        //****
         //New masque
         const MASQUE = masque + bite;
         //New ip
@@ -160,8 +163,12 @@ class Subneting {
         const { ip, masque } = info;
         const SUBNETS = (0, sortTabSubnet_js_1.sortSubnetVlsm)(info.subnet);
         const NEWMASQUE = 32 - (0, nbrOfByte_js_1.nbrofByte)(SUBNETS[0].host);
-        const SAUT = (0, getSaut_js_1.getSaut)(NEWMASQUE);
         const newIp = fixOctet2({ ip, masque: NEWMASQUE });
+        //Verification data
+        const biteHost = 32 - masque;
+        if (!(0, isIpv4_js_1.isIpv4)(ip) || masque > 32 || biteHost < (0, nbrOfByte_js_1.nbrofByte)(SUBNETS[0].host))
+            return new Error("données invalide");
+        //****
         const fnResult = (info) => {
             const { ip, masque, subnet } = info;
             return {

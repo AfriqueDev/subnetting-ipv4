@@ -6,14 +6,12 @@ import { isIpv4 } from "./isIpv4.js";
  * @param masqueDecimal
  * @returns
  */
-export const ipToBynary = (masqueDecimal: string): string | boolean=> {
+export const ipToBynary = (masqueDecimal: string): string | boolean => {
   // const REGEX =   /^(([0-9]|[1-9][0-9])|([1][0-9]{2})|([2][0-5]{2})|([2][1][0-9])|([20][0-9]))$/;
-     if(isIpv4(masqueDecimal)){
-       return masqueDecimal
-         .split(".")
-         .map((octet) => bynari(Number(octet)))
-         .join(".");
-     }
-       else return false
+  if (isIpv4(masqueDecimal))
+    return masqueDecimal
+      .split(".")
+      .map((octet) => bynari(Number(octet)))
+      .join(".");
+  return false;
 };
-

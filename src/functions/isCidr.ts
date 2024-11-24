@@ -5,5 +5,5 @@
  */
 export const isCidr  = (cidr: string): boolean => {
   if (/^[\/](((1|2)?[0-9])|10|(3[0-2]))$/.test(cidr)) return true;
-  else return false 
+  return false 
 }

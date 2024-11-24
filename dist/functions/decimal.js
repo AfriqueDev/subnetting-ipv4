@@ -2,7 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.decimal = void 0;
 /**
- * Convertir un octet binaire en decimal Example: 1100000 => 192
+ * Convertir un octet binaire en decimal Example: 11000000 => 192
  * @param binary
  * @returns
  */
