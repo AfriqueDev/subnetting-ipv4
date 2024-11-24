@@ -182,7 +182,6 @@ class Subneting {
     const { ip, masque } = info;
     const SUBNETS = sortSubnetVlsm(info.subnet);
     const NEWMASQUE = 32 - nbrofByte(SUBNETS[0].host);
-    const SAUT = getSaut(NEWMASQUE);
     const newIp = fixOctet2({ ip, masque: NEWMASQUE });
 
     //Verification data
