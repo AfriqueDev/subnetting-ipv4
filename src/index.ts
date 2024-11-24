@@ -34,10 +34,10 @@ const dataPlan = { ip: "10.50.111.22", masque: 7 };
 const dataFlsm = { ip: "192.168.0.0", masque:24 , nbrSubnet: 6 };
 const dataIp = '192.168.0.';
 
-//  console.log(Subneting.FLSM(dataFlsm))
+//  console.log(Subneting.VLSM(dataVlsm))
 // console.log(isIpv4(dataIp));
-// console.log(ipToDecjimal('11111111.11111011.11111111.00000000'))
-console.log(Subneting.FLSM(dataFlsm))
+// console.log(ipToDecimal('11111111.11111011.11111111.00000000'))
+// console.log(Subneting.FLSM(dataFlsm))
 // console.log(Subneting.PlanAdressage(dataPlan))
 // console.log(masqueValidator('255'))
 // console.log(masqueDecimalToCidr('255.255.255.128'))

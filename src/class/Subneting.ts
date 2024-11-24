@@ -36,7 +36,7 @@ const fixOctet2 = (info: info): string => {
   return result.join(".");
 };
 
- class Subneting {
+class Subneting {
   static PlanAdressage(info: info): typePlanAdressage {
     const { ip, masque } = info;
     let [octet1, octet2, octet3, octet4] = ip.split(".").map((o) => Number(o));
@@ -142,17 +142,15 @@ const fixOctet2 = (info: info): string => {
     return result;
   }
 
- static  FLSM(info: typeFlsmInfo) {
-    const { masque, ip, nbrSubnet: nbrSubnet } = info;
+  static FLSM(info: typeFlsmInfo) {
+    const { masque, ip, nbrSubnet } = info;
 
     //Nombre de bite a emprinter
-    let bite: number = 0;
-    do bite++;
-    while (2 ** bite < nbrSubnet);
+    let bite: number = nbrofByte(nbrSubnet);
 
     //Verification des valeur
-    const biteHote = 32-masque;
-    if(!isIpv4(ip) || masque > 32 || biteHote < bite) return false
+    const biteHote = 32 - masque;
+    if (!isIpv4(ip) || masque > 32 || biteHote < bite) return false;
     //****
 
     //New masque
@@ -188,9 +186,10 @@ const fixOctet2 = (info: info): string => {
     const newIp = fixOctet2({ ip, masque: NEWMASQUE });
 
     //Verification data
-      const biteHost = 32- masque
-      if(!isIpv4(ip) || masque > 32 || biteHost < nbrofByte(SUBNETS[0].host) ) return new Error('données invalide')
-    //**** 
+    const biteHost = 32 - masque;
+    if (!isIpv4(ip) || masque > 32 || biteHost < nbrofByte(SUBNETS[0].host))
+      return new Error("données invalide");
+    //****
 
     const fnResult = (info: {
       ip: string;
@@ -203,6 +202,7 @@ const fixOctet2 = (info: info): string => {
         plan: Subneting.PlanAdressage({ ip, masque }),
       };
     };
+
     const fnNewIp = (info: {
       masque: number;
       ip: string;
@@ -262,4 +262,6 @@ const fixOctet2 = (info: info): string => {
     return resultSubnet;
   }
 }
-export { Subneting }
+export { Subneting };
+
+
