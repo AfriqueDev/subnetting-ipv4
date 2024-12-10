@@ -4,8 +4,8 @@ import { isMasque } from "./isMasque.js";
 
 export const masqueDecimalToCidr = (
   masqueDecimal: string
-): number | boolean => {
+): number | null => {
   if (isMasque(masqueDecimal))
     return (ipToBynary(masqueDecimal) as string).replace(/[\.0]/g, "").length;
-  return false;
+  return null;
 };

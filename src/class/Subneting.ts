@@ -1,3 +1,4 @@
+import  express  from "express";
 import { getSaut } from "../functions/getSaut.js";
 import { isIpv4 } from "../functions/isIpv4.js";
 import { isMasque } from "../functions/isMasque.js";
@@ -150,7 +151,7 @@ class Subneting {
 
     //Verification des valeur
     const biteHote = 32 - masque;
-    if (!isIpv4(ip) || masque > 32 || biteHote < bite) return false;
+    if (!isIpv4(ip) || masque > 32 || biteHote < bite) return null;
     //****
 
     //New masque
@@ -262,5 +263,4 @@ class Subneting {
   }
 }
 export { Subneting };
-
 
