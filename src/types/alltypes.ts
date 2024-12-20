@@ -29,5 +29,13 @@ interface info {
   ip: string;
   masque: number;
 }
+interface typeError {
+   error:{
+     message: string,
+     description: string,
+     fix: string,
+     data:any
+   }
+}
 
-export { typeFlsmInfo, info,typePlanAdressage,typeSubnet,infosVlsm,resultVlsm}
+export { typeFlsmInfo, info,typePlanAdressage,typeSubnet,infosVlsm,resultVlsm, typeError}

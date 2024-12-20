@@ -1,4 +1,5 @@
 import { createServer } from "http";
+import http from "http";
 import bodyParser from "body-parser";
 import express from "express";
 import { Subneting } from "./class/Subneting.js";
@@ -9,8 +10,10 @@ import { ipToBynary } from "./functions/ipToBynary.js";
 import { ipToDecimal } from "./functions/ipToDecimal.js";
 import { isIpv4 } from "./functions/isIpv4.js";
 import { masqueCidrToDecimal } from "./functions/masqueCidrToDecimal.js";
-import { error } from "console";
 import { typeFlsmInfo } from "./types/alltypes.js";
+import { createWriteStream } from "fs";
+import { clearScreenDown } from "readline";
+import { error } from "console";
 
 const dataVlsm = {
   ip: "172.16.0.0",
@@ -28,68 +31,115 @@ const dataVlsm = {
 };
 
 const dataVlsm2 = {
-  ip: "172.16.0.0",
-  masque: 30,
+  ip: "172.16.0.1",
+  masque: 32,
   subnet: [
-    { name: "Service informatique", host: 10000 },
-    { name: "Service Achat", host: 16 },
-    { name: "Service Comptabilité", host: 120 },
+    { name: "Service informatique", nae: 10 },
+    { name: "Service Achat", host: 4 },
+    { name: "Service Comptabilité", host: 4 },
   ],
 };
 
 const dataPlan = { ip: "10.50.111.22", masque: 7 };
 const dataFlsm = { ip: "192.168.0.0", masque: 24, nbrSubnet: 6 };
-const dataIp = "192.168.0.";
+const dataIp = "192.168.0.1";
+
+/*
+ CDN => Content Delivery Network pour Réseau de diffusion de contenue
+ CORS => Cross Origine Ressource Sharing pour Partage de ressource entre differente origine 
+ */
 
 const server = express();
 server.use(bodyParser.json());
 
 server.post("/flsm", (req, res) => {
-   try {
-     const {ip, masque,nbrSubnet} = req.body  ;
-     if(isIpv4(ip) && isMasque(masque) && nbrSubnet){
-         const masquee = masqueDecimalToCidr(masque)
-         if(masquee){
-           if(Subneting.FLSM({ip,masque: masquee,nbrSubnet}))
-           {
-             res.writeHead(200,'Succes',{
-               "content-type": "application/json"
-             })
-             res.json(JSON.stringify( Subneting.FLSM({ip,masque:masquee,nbrSubnet})))
-           }
-         else{
-            res.sendStatus(404)
-         }
-         }
-     }
-     else {
-         res.sendStatus(404)
-     }
-   } catch(error){
-     res.send('Une erreur c\'est produit')
-   }
-   finally{
-     res.end();
-   }
-});
+  try {
+    const result = Subneting.FLSM(req.body);
 
+    if (result instanceof Error) {
+      res.status(206);
+      const tmp = JSON.parse(result.message);
+      res.write(JSON.stringify(tmp));
+    } else if (result.length == 0) {
+      res.writeHead(206, "Partial data");
+      res.write(
+        JSON.stringify({
+          error: {
+            message: "Nombre de sous-réseau incorrect",
+            decription: "Votre nombre de sous-réseau est inferieur à 1",
+            fix: "Veillez reseigner un nombre de sous-réseaux superieur à 0",
+            body: req.body,
+          },
+        })
+      );
+    } else res.write(JSON.stringify(result));
+  } catch (e) {
+    if (e instanceof Error) {
+      res.writeHead(206, e.message);
+      res.write(
+        JSON.stringify({
+          error: {
+            message: "Data invalid",
+            description: "Le format des données est incorrect ",
+            fix: "Format body: {ip:string,masque:number,nbrSubnet:number}",
+            body: req.body,
+          },
+        })
+      );
+    }
+  } finally {
+    res.end();
+  }
+});
 
 server.post("/vlsm", (req, res) => {
   try {
-    console.log(req.body);
-  } finally{
+    const RESULT = Subneting.VLSM(req.body);
+    if (RESULT instanceof Error) {
+      const MSG = JSON.parse(RESULT.message);
+      res.status(206);
+      res.write(JSON.stringify(MSG));
+    }
+    res.write(JSON.stringify(Subneting.VLSM(req.body)));
+  } catch (error) {
+    res.writeHead(206, "partial data");
+    res.write(
+      JSON.stringify({
+        message: "Data invalid",
+        error: "Donnée invalid ou incomplete",
+        body: req.body,
+      })
+    );
+  } finally {
     res.end();
   }
 });
 
 server.post("/plan", (req, res) => {
-  console.log(req.body);
-  res.json(req.body.ip);
+  try {
+    const result = Subneting.PlanAdressage(req.body);
+    if (result instanceof Error) {
+      const ERROR = JSON.parse(result.message);
+      res.writeHead(206, "Bad data");
+      res.write(JSON.stringify(ERROR));
+    }
+    res.write(JSON.stringify(Subneting.PlanAdressage(req.body)));
+  } catch (error) {
+    if (error instanceof Error) {
+      res.write({
+        messsage: error.message,
+        error: error.stack,
+        input: error.stack,
+      });
+    }
+  } finally {
+    res.end();
+  }
 });
 
 server.listen(1025, () => console.log("Le server is runing is port 80"));
 
-///////////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////////
 // const server = createServer();
 // const PORT = 1025;
 

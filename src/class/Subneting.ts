@@ -1,7 +1,7 @@
-import  express  from "express";
-import { getSaut } from "../functions/getSaut.js";
-import { isIpv4 } from "../functions/isIpv4.js";
-import { isMasque } from "../functions/isMasque.js";
+import express from "express";
+import { getSaut } from "../functions/getSaut";
+import { isIpv4 } from "../functions/isIpv4";
+import { isMasque } from "../functions/isMasque";
 import { masqueCidrToDecimal } from "../functions/masqueCidrToDecimal.js";
 import { nbrofByte } from "../functions/nbrOfByte.js";
 import { sortSubnetVlsm } from "../functions/sortTabSubnet.js";
@@ -12,7 +12,12 @@ import type {
   resultVlsm,
   typeFlsmInfo,
   typeSubnet,
+  typeError,
 } from "../types/alltypes.js";
+import { error } from "console";
+import { masqueDecimalToCidr } from "../functions/masqueDecimalToCidr.js";
+import { object } from "zod";
+import bodyParser from "body-parser";
 
 const fixOctet = (info: info): string => {
   const { ip, masque } = info;
@@ -37,9 +42,55 @@ const fixOctet2 = (info: info): string => {
   return result.join(".");
 };
 
+interface infoGet {
+  [val: string]: any;
+}
+const getPropertiesInvalid = (info: infoGet, props: string[]) => {
+  return Object.getOwnPropertyNames(info).filter((prop) => {
+    if (!props.includes(prop)) return true;
+    else false;
+  });
+};
+
 class Subneting {
-  static PlanAdressage(info: info): typePlanAdressage {
+  static PlanAdressage(info: info): typePlanAdressage | Error {
     const { ip, masque } = info;
+
+    //  VERIFICATION//////////////////////////////////////////////////////////////////////////////
+    if ("ip" in info && "masque" in info) {
+    } else
+      return new Error(
+        JSON.stringify({
+          error: {
+            message: "Objet incorrect",
+            description: "Donnée manquant ou invalid.",
+            fix: "Veillez verifier les proprietes de votre objet. \nFormat: {ip:string,masque:number}",
+            body: info,
+          },
+        })
+      );
+
+    if (!isIpv4(ip) || typeof masque === "string" || masque > 32) {
+      let invalid = [];
+      if (!isIpv4(ip)) invalid.push("Ip");
+      if (isNaN(masque) || masque > 32) invalid.push("le Masque");
+      return new Error(
+        JSON.stringify({
+          error: {
+            message: "Invalid data",
+            description: `${
+              invalid.length != 0 ? "Erreur sur " + invalid.join(" et ") : ""
+            } `,
+            fix: `Veillez verifier votre ${invalid.join(" et ")}`,
+            body: info,
+          },
+        })
+      );
+    }
+    //****///////////////////////////////////////////////////////////////////////////////
+
+
+
     let [octet1, octet2, octet3, octet4] = ip.split(".").map((o) => Number(o));
     let octect1SrS = octet1,
       octect2SrS = octet2,
@@ -143,16 +194,76 @@ class Subneting {
     return result;
   }
 
-  static FLSM(info: typeFlsmInfo) {
+  static FLSM(info: typeFlsmInfo): typePlanAdressage[] | Error {
     const { masque, ip, nbrSubnet } = info;
 
     //Nombre de bite a emprinter
     let bite: number = nbrofByte(nbrSubnet);
 
-    //Verification des valeur
+    //Verification des valeur////////////////////////////////////////////////////////////////
     const biteHote = 32 - masque;
-    if (!isIpv4(ip) || masque > 32 || biteHote < bite) return null;
-    //****
+    const props = ["ip", "masque", "nbrSubnet"];
+    const properties = getPropertiesInvalid(info, props );
+    if (properties.length != 0) {
+      return new Error(
+        JSON.stringify({
+          message: "Propriéte inconnue",
+          description: `${
+            properties.length > 1
+              ? "Votre objet contient des propriétes inconue: " +
+                properties.join(",")
+              : "Votre objet contient une propriete inconue: " +
+                properties.join(",")
+          }`,
+          fix: "Format data: {ip: string,masque:number,nbrSubnet:number }",
+          body: info,
+        })
+      );
+    }
+
+    if(!(props.every(pro => Object.getOwnPropertyNames(info).includes(pro)))){
+      const absente =  props.filter(prop => Object.getOwnPropertyNames(info).includes(prop) ? false: true )
+       return new Error(JSON.stringify({
+         error: {
+           message: "propriete absente",
+           description: "Votre objet ne contient pas toute les propriete attendu",
+           fix: `${absente.length == 1 ?"Veillez ajouter la propriete "+absente.join(''):"Veillez ajouter les proprietes " + absente.join(',')}. Votre objet doit être au format: {ip:string,masque:number,nbrSubnet:number}`,
+           body: info
+         }
+       }))
+    }
+
+    if (!isIpv4(ip) || masque > 32 || biteHote < bite) {
+      let invalid = [];
+      if (!isIpv4(ip)) invalid.push("Ipv4");
+      if (masque > 32) invalid.push("Masque");
+
+      return new Error(
+        JSON.stringify({
+          error: {
+            message: `Data invalid`,
+            description: `${
+              invalid.length != 0
+                ? "*. Erreur sur: " + invalid.join(",") + "\n"
+                : ""
+            }
+        ${
+          biteHote < bite
+            ? "*. Imposible de crée ce nombre de sous-réseaux avec ce masque. "
+            : ""
+        }`,
+            fix: `${
+              biteHote < bite
+                ? "Veillez reduire le masque ou le nombre de sous-réseau"
+                : "Le format de votre adresse ip est incorrect"
+            }`,
+            body: info,
+          },
+        })
+      );
+    }
+    /****////////////////////////////////////////////////////////////////****/
+
 
     //New masque
     const MASQUE = masque + bite;
@@ -166,30 +277,90 @@ class Subneting {
 
     for (let i = 0; i < nbrSubnet; i++) {
       if (i == 0)
-        tabSubneting.push(Subneting.PlanAdressage({ ip: IP, masque: MASQUE }));
+        tabSubneting.push(
+          Subneting.PlanAdressage({
+            ip: IP,
+            masque: MASQUE,
+          }) as typePlanAdressage
+        );
       else
         tabSubneting.push(
           Subneting.PlanAdressage({
             masque: MASQUE,
             ip: tabSubneting[i - 1].adresseSousReseauSuivant,
-          })
+          }) as typePlanAdressage
         );
     }
     return tabSubneting;
   }
 
-  static VLSM(info: infosVlsm) {
+  static VLSM(info: infosVlsm): resultVlsm[] | Error {
     const resultSubnet: resultVlsm[] = [];
     const { ip, masque } = info;
     const SUBNETS = sortSubnetVlsm(info.subnet);
     const NEWMASQUE = 32 - nbrofByte(SUBNETS[0].host);
     const newIp = fixOctet2({ ip, masque: NEWMASQUE });
 
-    //Verification data
+    //Verification data///////////////////////////////////////////////////////////////////////////// 
+    const InvalidPropertie = getPropertiesInvalid(info, ['ip','masque','subnet']);
+    if (!("ip" in info && "masque" in info && "subnet" in info))
+      return new Error(
+        JSON.stringify({
+          error: {
+            message: "Propriete invalid ou absente",
+            description: `Certain proprietes de l'objet sont apsente ou incorrect: ${InvalidPropertie.join(',')}`,
+            fix: `Veillez verifier les proprietes de objet, format attendu: {ip:string,masque:number,subnet: {name:string,host:number}[]}`,
+            body: info,
+          },
+        })
+      );
+
     const biteHost = 32 - masque;
-    if (!isIpv4(ip) || masque > 32 || biteHost < nbrofByte(SUBNETS[0].host))
-      return new Error("données invalide");
-    //****
+    if (!isIpv4(ip) || masque > 32 || biteHost < nbrofByte(SUBNETS[0].host)) {
+      let invalid = [];
+      if (!isIpv4(ip)) invalid.push("Ipv4");
+      if (masque > 32) invalid.push("Masque");
+      return new Error(
+        JSON.stringify({error:{
+          message: `Data invalid`,
+          description: ` ${
+            invalid.length != 0
+              ? "* Erreur sur: " + invalid.join(",") + "\n"
+              : ""
+          }
+        ${
+          biteHost < nbrofByte(SUBNETS[0].host)
+            ? "* Imposible de crée ce nombre de sous-réseaux avec ce masque."
+            : ""
+        }`,
+        fix: `${biteHost < nbrofByte(SUBNETS[0].host)? "Veillez reduire le masque ou le nombre de sous-réseaux":"Veillez verifier: " + invalid.join(' , ')}`,
+        body: info,
+        }})
+      );
+    }
+    if (
+      info.subnet.every((subnet) => {
+        if (
+          "name" in subnet &&
+          "host" in subnet &&
+          subnet.host > 0 &&
+          subnet.name
+        )
+          return true;
+        else return false;
+      })
+    ) {
+    } else {
+      return new Error(
+        JSON.stringify({error:{
+          message: "propriete or value invalid",
+          description: "Veillez verifier les proprietes et valeurs",
+          fix: `Assurez vous que chaque sous-reseaux est au format: {name:string,host:number}, et que les valeurs de la propriete nom ne soit pas une chaine vide et le nombre de host soit superieur a 0`,
+          body: info.subnet
+        }})
+      );
+    }
+  //****////////////////////////////////////////////////////////////////////////////////////////
 
     const fnResult = (info: {
       ip: string;
@@ -199,7 +370,7 @@ class Subneting {
       const { ip, masque, subnet } = info;
       return {
         info: { ip, masque, subnet },
-        plan: Subneting.PlanAdressage({ ip, masque }),
+        plan: Subneting.PlanAdressage({ ip, masque }) as typePlanAdressage,
       };
     };
 
@@ -248,7 +419,10 @@ class Subneting {
 
     resultSubnet.push({
       info: { ip: newIp, masque: NEWMASQUE, subnet: SUBNETS[0] },
-      plan: Subneting.PlanAdressage({ ip: newIp, masque: NEWMASQUE }),
+      plan: Subneting.PlanAdressage({
+        ip: newIp,
+        masque: NEWMASQUE,
+      }) as typePlanAdressage,
     });
 
     SUBNETS.forEach(({ name, host }, index) => {
@@ -263,4 +437,3 @@ class Subneting {
   }
 }
 export { Subneting };
-
